@@ -1,0 +1,19 @@
+data:
+  root: data/veins
+  img_size: 224
+  batch_size: 16
+  num_workers: 2
+
+train:
+  epochs: 10
+  lr: 1e-3
+  weight_decay: 1e-4
+  freeze_backbone_epochs: 2
+  seed: 42
+
+model:
+  arch: resnet18
+  pretrained: true
+
+output_dir: models/veins
+

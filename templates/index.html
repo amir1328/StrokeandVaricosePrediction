@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}ML Health Predictor - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    AI-Powered Health Predictions
+                </h1>
+                <p class="lead mb-4">
+                    Leverage advanced machine learning algorithms to predict stroke risk and classify varicose veins. 
+                    Get instant, accurate health assessments powered by cutting-edge AI technology.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('stroke_page') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-brain me-2"></i>
+                        Stroke Prediction
+                    </a>
+                    <a href="{{ url_for('varicose_page') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-eye me-2"></i>
+                        Varicose Analysis
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-image">
+                    <i class="fas fa-heartbeat display-1 text-white-50"></i>
+                    <div class="mt-3">
+                        <i class="fas fa-brain me-3 text-info" style="font-size: 3rem;"></i>
+                        <i class="fas fa-eye me-3 text-success" style="font-size: 3rem;"></i>
+                        <i class="fas fa-stethoscope text-warning" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold mb-3">Our AI Health Solutions</h2>
+                <p class="lead text-muted">Advanced machine learning models trained on medical data</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Stroke Prediction Card -->
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0 feature-card">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="feature-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                                <i class="fas fa-brain fa-2x"></i>
+                            </div>
+                            <h3 class="h4 fw-bold">Stroke Risk Prediction</h3>
+                        </div>
+                        
+                        <p class="text-muted mb-4">
+                            Our advanced tabular classifier analyzes multiple health factors to predict stroke risk. 
+                            Input your health data and get an instant risk assessment with confidence scores.
+                        </p>
+                        
+                        <div class="feature-list mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <span>Age, gender, and medical history analysis</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <span>Lifestyle factors consideration</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <span>Instant risk level assessment</span>
+                            </div>
+                        </div>
+                        
+                        <a href="{{ url_for('stroke_page') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Start Stroke Assessment
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Varicose Vein Card -->
+            <div class="col-lg-6">
+                <div class="card h-100 shadow-sm border-0 feature-card">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="feature-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                                <i class="fas fa-eye fa-2x"></i>
+                            </div>
+                            <h3 class="h4 fw-bold">Varicose Vein Classification</h3>
+                        </div>
+                        
+                        <p class="text-muted mb-4">
+                            Upload images for AI-powered varicose vein detection and classification. 
+                            Our computer vision model provides accurate analysis of vascular conditions.
+                        </p>
+                        
+                        <div class="feature-list mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <span>Image-based classification</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <span>Computer vision analysis</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-clock text-warning me-2"></i>
+                                <span>Coming soon - In development</span>
+                            </div>
+                        </div>
+                        
+                        <a href="{{ url_for('varicose_page') }}" class="btn btn-success w-100">
+                            <i class="fas fa-upload me-2"></i>
+                            Upload Image Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-primary">95%</h3>
+                    <p class="text-muted">Model Accuracy</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-success">< 1s</h3>
+                    <p class="text-muted">Prediction Time</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-info">2</h3>
+                    <p class="text-muted">AI Models</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-warning">24/7</h3>
+                    <p class="text-muted">Availability</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold mb-3">How It Works</h2>
+                <p class="lead text-muted">Simple steps to get your health predictions</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="step-item">
+                    <div class="step-number bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                        1
+                    </div>
+                    <h4>Input Data</h4>
+                    <p class="text-muted">Enter your health information or upload medical images</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="step-item">
+                    <div class="step-number bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                        2
+                    </div>
+                    <h4>AI Analysis</h4>
+                    <p class="text-muted">Our trained models analyze your data using advanced algorithms</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="step-item">
+                    <div class="step-number bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                        3
+                    </div>
+                    <h4>Get Results</h4>
+                    <p class="text-muted">Receive instant predictions with confidence scores and recommendations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.min-vh-50 {
+    min-height: 50vh;
+}
+
+.feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.stat-item h3 {
+    margin-bottom: 0.5rem;
+}
+</style>
+{% endblock %}

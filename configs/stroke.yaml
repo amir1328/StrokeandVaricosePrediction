@@ -1,0 +1,16 @@
+dataset:
+  csv_path: data/stroke/healthcare-dataset-stroke-data.csv
+  target: stroke
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+
+model:
+  type: logistic_regression
+  calibrate: true
+
+training:
+  max_iter: 2000
+
+output_dir: models/stroke
+

@@ -1,0 +1,15 @@
+pandas
+scikit-learn
+lightgbm
+numpy
+joblib
+pyyaml
+requests
+torch
+torchvision
+opencv-python
+albumentations
+flask
+werkzeug
+pillow
+

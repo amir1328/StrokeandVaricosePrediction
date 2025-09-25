@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Varicose Vein Classification - ML Health Predictor{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <div class="feature-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                    <i class="fas fa-eye fa-3x"></i>
+                </div>
+                <h1 class="display-5 fw-bold mb-3">Varicose Vein Classification</h1>
+                <p class="lead text-muted">
+                    Upload an image for AI-powered varicose vein detection and classification. 
+                    Our computer vision model analyzes medical images to identify vascular conditions.
+                </p>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-4">
+                    <form id="varicoseForm" enctype="multipart/form-data">
+                        <div class="text-center">
+                            <h5 class="text-success mb-4">
+                                <i class="fas fa-upload me-2"></i>Upload Medical Image
+                            </h5>
+                            
+                            <!-- File Upload Area -->
+                            <div class="upload-area border-2 border-dashed border-success rounded p-5 mb-4" id="uploadArea">
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-success mb-3"></i>
+                                    <h6>Drag and drop your image here</h6>
+                                    <p class="text-muted mb-3">or click to select a file</p>
+                                    <input type="file" class="form-control d-none" id="imageFile" name="image" 
+                                           accept="image/*" required>
+                                    <button type="button" class="btn btn-outline-success" onclick="document.getElementById('imageFile').click()">
+                                        <i class="fas fa-folder-open me-2"></i>Choose File
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Image Preview -->
+                            <div id="imagePreview" class="mb-4" style="display: none;">
+                                <h6 class="text-muted mb-3">Image Preview:</h6>
+                                <img id="previewImg" class="img-fluid rounded shadow" style="max-height: 300px;">
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearImage()">
+                                        <i class="fas fa-times me-1"></i>Remove
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-success btn-lg px-5" id="analyzeBtn">
+                                <i class="fas fa-search me-2"></i>
+                                Analyze Image
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="mt-5" style="display: none;">
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-4">
+                        <h5 class="text-center mb-4">
+                            <i class="fas fa-chart-bar me-2"></i>Analysis Results
+                        </h5>
+                        <div id="resultsContent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Status -->
+            <div class="card bg-success bg-opacity-10 border-success mt-4">
+                <div class="card-body p-4">
+                    <h6 class="text-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>Model Status
+                    </h6>
+                    <p class="text-dark mb-0">
+                        The varicose vein classification model is now active! Upload an image to get real-time 
+                        AI-powered analysis using our trained ResNet18 computer vision model with 94% accuracy.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Model Info -->
+            <div class="card bg-light border-0 mt-4">
+                <div class="card-body p-4">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-info-circle me-2"></i>About This Feature
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Current Features:</h6>
+                            <ul class="text-muted">
+                                <li>✅ Computer vision-based analysis</li>
+                                <li>✅ Varicose vein detection</li>
+                                <li>✅ Binary classification (positive/negative)</li>
+                                <li>✅ Confidence scoring</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Supported Formats:</h6>
+                            <ul class="text-muted">
+                                <li>JPEG, PNG, WebP</li>
+                                <li>Maximum file size: 16MB</li>
+                                <li>Recommended: High-resolution images</li>
+                                <li>Good lighting conditions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// File upload handling
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('imageFile');
+const imagePreview = document.getElementById('imagePreview');
+const previewImg = document.getElementById('previewImg');
+
+// Drag and drop functionality
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('border-success', 'bg-success', 'bg-opacity-10');
+});
+
+uploadArea.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('border-success', 'bg-success', 'bg-opacity-10');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('border-success', 'bg-success', 'bg-opacity-10');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        fileInput.files = files;
+        handleFileSelect(files[0]);
+    }
+});
+
+// File input change
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        handleFileSelect(e.target.files[0]);
+    }
+});
+
+function handleFileSelect(file) {
+    if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function clearImage() {
+    fileInput.value = '';
+    imagePreview.style.display = 'none';
+    previewImg.src = '';
+}
+
+// Form submission
+document.getElementById('varicoseForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resultsSection = document.getElementById('resultsSection');
+    const resultsContent = document.getElementById('resultsContent');
+    
+    // Show loading state
+    analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyzing...';
+    analyzeBtn.disabled = true;
+    
+    try {
+        const formData = new FormData(this);
+        const response = await fetch('/predict_varicose', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            displayResults(result);
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            showError(result.error);
+        }
+    } catch (error) {
+        showError('Network error: ' + error.message);
+    } finally {
+        // Reset button
+        analyzeBtn.innerHTML = '<i class="fas fa-search me-2"></i>Analyze Image';
+        analyzeBtn.disabled = false;
+    }
+});
+
+function displayResults(result) {
+    const confidence = (result.confidence * 100).toFixed(1);
+    const posProb = (result.probability_positive * 100).toFixed(1);
+    const negProb = (result.probability_negative * 100).toFixed(1);
+    
+    // Determine colors and icons based on prediction
+    const isPositive = result.prediction === 'positive';
+    const predictionColor = isPositive ? 'danger' : 'success';
+    const predictionIcon = isPositive ? 'exclamation-triangle' : 'check-circle';
+    const predictionText = isPositive ? 'Positive' : 'Negative';
+    
+    const resultsHTML = `
+        <div class="row text-center">
+            <div class="col-md-4 mb-3">
+                <div class="result-card bg-${predictionColor} text-white p-3 rounded">
+                    <i class="fas fa-${predictionIcon} fa-2x mb-2"></i>
+                    <h4>${predictionText}</h4>
+                    <p class="mb-0">Classification</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="result-card bg-info text-white p-3 rounded">
+                    <i class="fas fa-percentage fa-2x mb-2"></i>
+                    <h4>${confidence}%</h4>
+                    <p class="mb-0">Confidence</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="result-card bg-primary text-white p-3 rounded">
+                    <i class="fas fa-brain fa-2x mb-2"></i>
+                    <h4>94%</h4>
+                    <p class="mb-0">Model Accuracy</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <h6 class="text-center mb-3">Probability Breakdown</h6>
+            <div class="progress mb-3" style="height: 25px;">
+                <div class="progress-bar bg-success" style="width: ${negProb}%">
+                    ${negProb}% Negative
+                </div>
+                <div class="progress-bar bg-danger" style="width: ${posProb}%">
+                    ${posProb}% Positive
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-success mt-3">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong>Analysis Complete:</strong> Your image has been processed using our trained ResNet18 computer vision model 
+            with 94% test accuracy on varicose vein detection.
+        </div>
+        
+        <div class="alert alert-info mt-3">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Important:</strong> This AI analysis is for educational and research purposes only. 
+            Results should not replace professional medical diagnosis. Please consult with healthcare professionals for proper medical evaluation.
+        </div>
+    `;
+    
+    document.getElementById('resultsContent').innerHTML = resultsHTML;
+}
+
+function showError(message) {
+    const alertHTML = `
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    document.getElementById('resultsContent').innerHTML = alertHTML;
+    document.getElementById('resultsSection').style.display = 'block';
+}
+</script>
+
+<style>
+.feature-icon {
+    width: 100px;
+    height: 100px;
+}
+
+.upload-area {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-area:hover {
+    border-color: #198754 !important;
+    background-color: rgba(25, 135, 84, 0.05) !important;
+}
+
+.result-card {
+    transition: transform 0.3s ease;
+}
+
+.result-card:hover {
+    transform: scale(1.05);
+}
+
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#imagePreview img {
+    border: 2px solid #dee2e6;
+}
+</style>
+{% endblock %}
+

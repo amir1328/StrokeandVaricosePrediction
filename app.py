@@ -61,6 +61,61 @@ def build_varicose_transform(img_size: int = 224) -> A.Compose:
         ToTensorV2(),
     ])
 
+class GradCAM:
+    def __init__(self, model, target_layer):
+        self.model = model
+        self.target_layer = target_layer
+        self.gradients = None
+        self.activations = None
+        
+        # Hook for gradients
+        self.target_layer.register_backward_hook(self.save_gradient)
+        # Hook for activations
+        self.target_layer.register_forward_hook(self.save_activation)
+        
+    def save_gradient(self, module, grad_input, grad_output):
+        self.gradients = grad_output[0]
+        
+    def save_activation(self, module, input, output):
+        self.activations = output
+        
+    def __call__(self, x):
+        # Forward pass is already done by the model, but we need to run it again 
+        # or ensure hooks are called. 
+        # To be safe and simple, we'll run a forward pass here specific for CAM
+        
+        # Reset gradients/activations
+        self.gradients = None
+        self.activations = None
+        
+        # Forward pass
+        output = self.model(x)
+        
+        # Target for backprop (class 1 for positive varicose)
+        # We want to see what makes it look like varicose veins
+        target_score = output[:, 0]
+        
+        self.model.zero_grad()
+        target_score.backward(retain_graph=True)
+        
+        gradients = self.gradients
+        activations = self.activations
+        
+        # Global Average Pooling on gradients
+        weights = torch.mean(gradients, dim=(2, 3), keepdim=True)
+        
+        # Weighted combination of activations
+        cam = torch.sum(weights * activations, dim=1, keepdim=True)
+        
+        # ReLU
+        cam = torch.nn.functional.relu(cam)
+        
+        # Normalize
+        cam = cam - cam.min()
+        cam = cam / (cam.max() + 1e-7)
+        
+        return cam.data.cpu().numpy()[0, 0]
+
 def load_varicose_model():
     """Load the varicose vein classification model if it exists"""
     global varicose_model, varicose_transform, device
@@ -184,10 +239,50 @@ def predict_varicose():
         tensor = varicose_transform(image=img)["image"].unsqueeze(0).to(device)
         
         # Make prediction
+        # We need to enable gradients for GradCAM
+        # But first, simple inference for prediction
         with torch.no_grad():
-            prob = torch.sigmoid(varicose_model(tensor).squeeze(1)).item()
+            output = varicose_model(tensor)
+            prob = torch.sigmoid(output.squeeze(1)).item()
         
         prediction = int(prob >= 0.5)
+        
+        # Generate Heatmap
+        # We need to run a pass with gradients enabled
+        # Initialize GradCAM with the last convolutional layer
+        # For ResNet18, it is usually model.layer4[-1]
+        target_layer = varicose_model.layer4[-1]
+        cam = GradCAM(varicose_model, target_layer)
+        
+        # We need to forward pass with grad enabled
+        heatmap = cam(tensor)
+        
+        # Accuracy Improvement: Thresholding
+        # Ignore weak activations (noise)
+        threshold = 0.4  # Ignore activations below 40% of max
+        heatmap[heatmap < threshold] = 0
+        
+        # Resize heatmap to original image size
+        # Use INTER_CUBIC for smooth upscaling
+        heatmap = cv2.resize(heatmap, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_CUBIC)
+        
+        # Create heatmap overlay
+        heatmap = np.uint8(255 * heatmap)
+        heatmap = cv2.applyColorMap(heatmap, cv2.COLORMAP_JET)
+        
+        # Superimpose
+        # Weighted add to make it look like an overlay
+        # Increase heatmap visibility slightly
+        superimposed_img = heatmap * 0.5 + img * 0.5
+        superimposed_img = np.clip(superimposed_img, 0, 255).astype(np.uint8)
+        
+        # Convert to BGR for encoding (OpenCV uses BGR)
+        superimposed_img_bgr = cv2.cvtColor(superimposed_img, cv2.COLOR_RGB2BGR)
+        
+        # Encode string
+        _, buffer = cv2.imencode('.jpg', superimposed_img_bgr)
+        heatmap_base64 = base64.b64encode(buffer).decode('utf-8')
+        
         label_map = {"0": "negative", "1": "positive"}
         
         result = {
@@ -195,12 +290,15 @@ def predict_varicose():
             'confidence': float(prob if prediction == 1 else 1 - prob),
             'probability_positive': float(prob),
             'probability_negative': float(1 - prob),
+            'heatmap_image': f'data:image/jpeg;base64,{heatmap_base64}',
             'success': True
         }
         
         return jsonify(result)
         
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return jsonify({
             'error': f'Classification error: {str(e)}',
             'success': False
